@@ -68,7 +68,6 @@ site-specific files were intentionally left out.
 | Fig 3 (in vivo iHH) | `figure_3` |
 | Fig 4 (simulated diversity / iHH) | `figure_4` |
 | Fig 5 (summary iHH, likelihood) | `figure_5` |
-| Fig 6 (parameter sweep) | `figure_6` |
 | Supplementary figures | `src/paper_draft_04-13/supp_figs/*` |
 | Revision: iHH null models | `11-07-2026_plot_ehh_null`, `11-08-2026_plot_ehh_null_matched`, `11-11-2026_ehh_null_d0_only` |
 | Revision: sequencing depth, depth-matched sims | `11-10-2026_seq_depth`, `11-14-2026_plot_sim_ihh_depth_matched` |
