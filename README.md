@@ -1,8 +1,6 @@
 # HIV within-host linkage: analysis code
 
-Code to reproduce the manuscript figures (`src/paper_draft_04-13/`) and the revision
-figures (`src/revision_figures_11-05/`). Data and generated results are **not** included
-(see [`data/README.md`](data/README.md)).
+Code to reproduce the manuscript figures for Romero et al. 2026 paper Haplotype and diversity signatures of ultra-soft selective sweeps in HIV-1.
 
 ## Layout
 
