@@ -23,8 +23,7 @@ initialize() {
 	
 	initializeSLiMOptions(nucleotideBased=T); 
 	initializeChromosome(1, 2571, type="H");
-	defineConstant("L", initializeAncestralNucleotides("/net/feder/vol1/home/evromero/2025_hiv_linkage/data/hxb2_nuc_env.txt" ));
-//	defineConstant("L", initializeAncestralNucleotides("~/Desktop/slim_sandbox/12-11-2025_multi_origin_sweeps/hxb2_nuc_env.txt" ));
+	defineConstant("L", initializeAncestralNucleotides("${hxb2_path}" ));
 	
 
  	// mutation types indicating, positive, neutral, and deleterious mutations

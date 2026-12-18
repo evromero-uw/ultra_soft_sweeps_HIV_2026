@@ -1,0 +1,56 @@
+import os as _os
+
+# Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of this Snakefile containing bin/
+ROOT = _os.environ.get('HIV_LINKAGE_ROOT')
+if not ROOT:
+    ROOT = workflow.basedir
+    while not _os.path.isdir(_os.path.join(ROOT, 'bin')) and ROOT != _os.path.dirname(ROOT):
+        ROOT = _os.path.dirname(ROOT)
+ROOT = ROOT.rstrip('/') + '/'
+
+# Plot standardized iHH along the genome for the downsampling-depth sweep
+# (11-21-2026_sim_ihh_downsample): rows = number of backgrounds, columns = depth.
+ruleScriptDir = ROOT + 'src/revision_figures_11-05/11-22-2026_plot_sim_ihh_downsample/'
+inDir = ROOT + 'results/revision_figures_11-05/11-21-2026_sim_ihh_downsample/'
+outDir = ROOT + 'results/revision_figures_11-05/11-22-2026_plot_sim_ihh_downsample/'
+
+num_origins_list = [0, 1, 2, 10, 20, 30, 50, 100]
+depth_list = [15, 30, 60, 100, 200]
+
+wildcard_constraints:
+    num_origins = r'\d+',
+    depth = r'\d+'
+
+ihh_files = inDir + 'origins_{num_origins}_depth_{depth}_ihh_results.csv'
+binned_files = outDir + 'binned/origins_{num_origins}_depth_{depth}_binned.csv'
+
+
+rule all:
+    input:
+        outDir + 'sim_ihh_downsample_supp.png',
+        outDir + 'sim_ihh_downsample_supp.pdf'
+
+
+rule standardize_and_bin:
+    input:
+        ihh_files
+    output:
+        binned_files
+    conda:
+        'biopyth'
+    script: ruleScriptDir + 'standardize_and_bin.py'
+
+
+rule plot_grid:
+    input:
+        expand(binned_files, num_origins=num_origins_list, depth=depth_list)
+    output:
+        png = outDir + 'sim_ihh_downsample_supp.png',
+        pdf = outDir + 'sim_ihh_downsample_supp.pdf'
+    params:
+        num_origins_list = num_origins_list,
+        depth_list = depth_list
+    conda:
+        'biopyth'
+    localrule: True
+    script: ruleScriptDir + 'plot_ihh_grid.py'

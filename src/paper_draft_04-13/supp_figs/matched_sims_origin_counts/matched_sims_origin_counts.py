@@ -6,7 +6,20 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 import matplotlib
+from matplotlib import rcParams
 matplotlib.use('Agg')
+
+
+#plot the estimates to show how accurate they are
+params = {'figure.figsize': (5, 3), 'axes.labelsize': 8,'axes.titlesize':8,  
+          'legend.fontsize': 8, 'xtick.labelsize': 8, 'ytick.labelsize': 8,
+          'legend.title_fontsize': 8, 'font.family': 'sans-serif',
+          'font.sans-serif': 'Arial'}
+linewidth = 0.5
+
+
+rcParams.update(params)
+
 
 # All simulations from the 07-11-2026 origin-counts pipeline. The SLiM
 # script's establishment-check block runs every tick from burn_in to
@@ -86,7 +99,7 @@ means = [record_df[record_df['origins'] == o]['n_m4'].mean() for o in origin_ord
 ax.plot(positions, means, color='crimson', linestyle='-',
         marker='s', label='Mean number of unique escape mutations')
 
-ax.set_title('Surviving escape origins\nin HIV matched simulations')
+ax.set_title('Surviving sweep origins\nin HIV matched simulations')
 ax.set_xlabel('Number of escape mutations introduced')
 ax.legend(loc='upper left', frameon=False)
 

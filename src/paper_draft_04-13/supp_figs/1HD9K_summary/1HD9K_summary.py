@@ -1,8 +1,7 @@
 import os
 import sys
 sys.path.append('../../../../bin/')
-sys.path.append('../../../../bin/wrappers/')
-sys.path.append('../../../../data/clyde_westfall_2024_final/10-1074/')
+sys.path.append('../../../../metadata/10-1074/')
 
 import numpy as np
 import pandas as pd

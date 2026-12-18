@@ -1,8 +1,7 @@
 import os
 import sys
 sys.path.append('../../../../bin/')
-sys.path.append('../../../../bin/wrappers/')
-sys.path.append('../../../../data/clyde_westfall_2024_final/3BNC117/')
+sys.path.append('../../../../metadata/3BNC117/')
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -213,7 +212,7 @@ for ind_1, curr_num_origins in enumerate(ORIGIN_NUM_LIST):
         curr_div_ax.axvspan(bin_edges[res_bin], bin_edges[res_bin + 1], color='red', alpha = 0.1)
 
     #Axis formatting for each of the two plots
-    curr_div_ax.set_title(f'{curr_num_origins} origins')
+    curr_div_ax.set_title(f'{curr_num_origins} backgrounds')
     curr_div_ax.axhline(0, color='black', linestyle='dashed', linewidth=linewidth)
     curr_div_ax.set_xlim(0, 2500)
     curr_div_ax.set_ylim(-0.01, 0.015)
@@ -227,7 +226,7 @@ for ind_1, curr_num_origins in enumerate(ORIGIN_NUM_LIST):
     curr_ihh_ax.axhline(0, color='black', linestyle='dashed', linewidth=linewidth, zorder=0)
 
     if curr_num_origins == 1:
-        curr_div_ax.set_title(f'{curr_num_origins} origin')
+        curr_div_ax.set_title(f'{curr_num_origins} background')
         curr_div_ax.set_ylabel('Change in diversity (π)')
         curr_ihh_ax.set_ylabel('Genetic linkage\n(standardized iHH)')
     else:

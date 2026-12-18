@@ -1,7 +1,6 @@
 import sys
 sys.path.append('../../../bin/')
-sys.path.append('../../../bin/wrappers/')
-sys.path.append('../../../data/clyde_westfall_2024_final/3BNC117/')
+sys.path.append('../../../metadata/3BNC117/')
 import numpy as np
 import pandas as pd
 import seaborn as sns

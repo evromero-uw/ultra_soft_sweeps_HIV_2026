@@ -1,0 +1,48 @@
+import os as _os
+
+# Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of this Snakefile containing bin/
+ROOT = _os.environ.get('HIV_LINKAGE_ROOT')
+if not ROOT:
+    ROOT = workflow.basedir
+    while not _os.path.isdir(_os.path.join(ROOT, 'bin')) and ROOT != _os.path.dirname(ROOT):
+        ROOT = _os.path.dirname(ROOT)
+ROOT = ROOT.rstrip('/') + '/'
+
+# Per-replicate view of the downsampling-depth sweep: columns = replicates (0-4),
+# rows = number of backgrounds, color = downsampling depth. One figure per timepoint.
+# Reuses the per-rep binned standardized iHH from 11-22-2026_plot_sim_ihh_downsample.
+ruleScriptDir = ROOT + 'src/revision_figures_11-05/12-18-2026_plot_sim_ihh_downsample_reps/'
+inDir = ROOT + 'results/revision_figures_11-05/11-22-2026_plot_sim_ihh_downsample/binned/'
+outDir = ROOT + 'results/revision_figures_11-05/12-18-2026_plot_sim_ihh_downsample_reps/'
+
+num_origins_list = [0, 1, 2, 10, 20, 30, 50, 100]
+depth_list = [15, 30, 60, 100, 200]
+rep_list = [0, 1, 2, 3, 4]
+time_list = ['D0', 'W4']
+
+wildcard_constraints:
+    time = r'D0|W4'
+
+binned_files = inDir + 'origins_{num_origins}_depth_{depth}_binned.csv'
+
+
+rule all:
+    input:
+        expand(outDir + 'sim_ihh_downsample_reps_{time}.{ext}', time=time_list, ext=['png', 'pdf'])
+
+
+rule plot_rep_grid:
+    input:
+        expand(binned_files, num_origins=num_origins_list, depth=depth_list)
+    output:
+        png = outDir + 'sim_ihh_downsample_reps_{time}.png',
+        pdf = outDir + 'sim_ihh_downsample_reps_{time}.pdf'
+    params:
+        num_origins_list = num_origins_list,
+        depth_list = depth_list,
+        rep_list = rep_list,
+        time_label = lambda wc: wc.time
+    conda:
+        'biopyth'
+    localrule: True
+    script: ruleScriptDir + 'plot_ihh_rep_grid.py'

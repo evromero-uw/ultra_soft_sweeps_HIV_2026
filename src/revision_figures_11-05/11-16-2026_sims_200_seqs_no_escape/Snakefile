@@ -1,0 +1,66 @@
+import os as _os
+
+# Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of this Snakefile containing bin/
+ROOT = _os.environ.get('HIV_LINKAGE_ROOT')
+if not ROOT:
+    ROOT = workflow.basedir
+    while not _os.path.isdir(_os.path.join(ROOT, 'bin')) and ROOT != _os.path.dirname(ROOT):
+        ROOT = _os.path.dirname(ROOT)
+ROOT = ROOT.rstrip('/') + '/'
+
+# No-escape control for the 200 sequence simulations (11-10-2026_sims_200_seqs).
+# Outputs go in the same parent directory as the escape sims, in new
+# origins_0_min_0_rep_{rep} folders; existing simulation folders are never touched.
+shell.prefix("module load SLiM/5.1;")
+
+wrap_dir = ROOT + 'data/slim_simulations/'
+hxb2_file = ROOT + 'data/hxb2_nuc_env.txt'
+python_script_dir = ROOT + 'bin/rule_scripts_simulation/'
+
+DIR_NAME = '11-10-2026_sims_200_seqs/'
+SLIM_SCRIPT_FILE = '11-16-2026_make_scripts.py'
+SLIM_SCRIPT_TEMPLATE = '11-16-2026_sims_no_escape.txt'
+reps = range(500)  # number of replicates
+
+sim_dir = wrap_dir + DIR_NAME + "origins_0_min_0_rep_{rep}/"
+
+wildcard_constraints:
+    rep = r'\d+'
+
+rule all:
+    input:
+        expand(sim_dir + "analysis/FilteredGenotypes", rep=reps),
+        expand(sim_dir + "analysis/FilteredLoci", rep=reps)
+
+# Copy the slim script into each replicate directory
+rule set_up_dirs:
+    input:
+        SLIM_SCRIPT_TEMPLATE
+    output:
+        sim_dir + "sim_origins_0_min_0_rep_{rep}.slim"
+    params:
+        in_sim_template = SLIM_SCRIPT_TEMPLATE,
+        out_sim_dir = sim_dir
+    script:
+        SLIM_SCRIPT_FILE
+
+rule run_slim:
+    input:
+        sim_dir + "sim_origins_0_min_0_rep_{rep}.slim"
+    output:
+        sim_dir + "slim_output.txt"
+    shell:
+        "slim {input} > {output} 2> " + sim_dir.replace("{rep}", "{wildcards.rep}") + "slim_error.txt"
+
+# Parse the slim output into genotype and loci dataframes
+rule format_slim_output:
+    input:
+        sim_dir + "slim_output.txt"
+    output:
+        sim_dir + "analysis/FilteredGenotypes",
+        sim_dir + "analysis/FilteredLoci"
+    params:
+        out_sim_dir = wrap_dir + DIR_NAME + "origins_0_min_0_rep_{rep}",
+        hxb2_file = hxb2_file
+    script:
+        python_script_dir + "format_slim_output.py"

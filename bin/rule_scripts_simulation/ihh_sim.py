@@ -1,10 +1,27 @@
+import os as _os
+
+
+def _find_root():
+    """Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of the cwd containing bin/ and src/."""
+    root = _os.environ.get('HIV_LINKAGE_ROOT')
+    if root:
+        return root.rstrip('/') + '/'
+    curr = _os.path.abspath(_os.getcwd())
+    while curr != _os.path.dirname(curr):
+        if _os.path.isdir(_os.path.join(curr, 'bin')) and _os.path.isdir(_os.path.join(curr, 'src')):
+            return curr + '/'
+        curr = _os.path.dirname(curr)
+    raise RuntimeError('Set HIV_LINKAGE_ROOT to the repository root')
+
+
+ROOT = _find_root()
 import os
 import sys
 import glob
 
-all_paths = glob.glob('/net/feder/vol1/home/evromero/2025_hiv_linkage/bin/*')
+all_paths = glob.glob(ROOT + 'bin/*')
 sys.path.extend(all_paths)
-sys.path.append('/net/feder/vol1/home/evromero/2025_hiv_linkage/bin/')
+sys.path.append(ROOT + 'bin/')
 
 import numpy as np
 import pandas as pd
@@ -17,10 +34,10 @@ from sklearn.metrics import auc
 #In this file I am going to be calculating EHH on the simulated data
 
 #Testing files
-inDir = "/net/feder/vol1/home/evromero/2025_hiv_linkage/data/slim_simulations/12-11-2025_sims/origins_10_min_5_rep_0/"
+inDir = ROOT + "data/slim_simulations/12-11-2025_sims/origins_10_min_5_rep_0/"
 inFile_genotypes = inDir + 'analysis/FilteredGenotypes'
 inFile_loci = inDir + 'analysis/FilteredLoci'
-hxb2_file = '/net/feder/vol1/home/evromero/2025_hiv_linkage/data/hxb2_nuc_env.txt'
+hxb2_file = ROOT + 'data/hxb2_nuc_env.txt'
 with open(hxb2_file, 'r') as f:
     hxb2_seq = f.read().strip()
 
