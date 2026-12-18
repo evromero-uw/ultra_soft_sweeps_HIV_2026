@@ -111,7 +111,7 @@ for row, curr_num_origins in enumerate(ORIGIN_NUM_LIST):
                                  color=palette_dict[time_label], linewidth=0.5)
 
         if col == 0:
-            origin_label = f'{curr_num_origins} origin' if curr_num_origins == 1 else f'{curr_num_origins} origins'
+            origin_label = f'{curr_num_origins} background' if curr_num_origins == 1 else f'{curr_num_origins} backgrounds'
             curr_ax.set_ylabel(f'{origin_label}\nStandardized iHH')
 
         if row == 0:
@@ -121,7 +121,7 @@ for row, curr_num_origins in enumerate(ORIGIN_NUM_LIST):
     handles, labels = last_ax.get_legend_handles_labels()
     last_ax.legend(handles, labels, bbox_to_anchor=(1.05, 1), title='Timepoint', frameon=True, fontsize=font_size, title_fontsize=font_size)
 
-fig.supxlabel('HXB2 Nucleotide Position', fontsize = font_size)
+fig.supxlabel('HXB2 nucleotide position', fontsize = font_size)
 plt.tight_layout()
 
 out_path = OUT_DIR + 'individual_sim_ihh_reps.png'

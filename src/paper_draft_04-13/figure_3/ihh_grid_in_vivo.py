@@ -1,7 +1,6 @@
 import sys
 sys.path.append('../../../bin/')
-sys.path.append('../../../bin/wrappers/')
-sys.path.append('../../../data/clyde_westfall_2024_final/10-1074/')
+sys.path.append('../../../metadata/10-1074/')
 
 import numpy as np
 import pandas as pd
@@ -38,7 +37,7 @@ rcParams.update(params)
 # Paths
 ###############################################################################
 inVivo_inDir = '../../../results/paper_draft_04-13/02-19-2026_EHH_10-1074/'
-inVivo_inDir = '../../../results/02-19-2026_exploratory/02-19-2026_EHH_10-1074/'
+inVivo_inDir = '../../../results/paper_draft_04-13/02-19-2026_EHH_10-1074/'
 sequence_path = '../../../data/clyde_westfall_2024_final/10-1074/'
 out_dir = '../../../results/paper_draft_04-13/figure_3/'
 comp_time_file = '../../../results/paper_draft_04-13/figure_1/closest_post_nadir_timepoints.csv'

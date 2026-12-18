@@ -1,8 +1,7 @@
 import os
 import sys
 sys.path.append('../../../../bin/')
-sys.path.append('../../../../bin/wrappers/')
-sys.path.append('../../../../data/clyde_westfall_2024_final/10-1074/')
+sys.path.append('../../../../metadata/10-1074/')
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -53,6 +52,8 @@ print(os.listdir(sim_dir))
 #if the data is already saved just replot it
 SAVE_DATA = False
 SAMPLE_TIME = 300
+#Days per generation in the simulations, used to convert generations to years
+GEN_TIME_DAYS = 2.5
 
 HXB2_RES_POS = dataset_metadata.RESISTANCE_POS_NT_HXB2 
 
@@ -129,7 +130,7 @@ else:
     sim_minor_allele_freqs.to_csv(out_dir + 'sim_site_freqs.csv', index=False)
 
     sim_diversity_df = pd.DataFrame(sim_diversity_df, columns=['rep', 'timepoint', 'avg_hamming_dist'])
-    sim_diversity_df['year'] = sim_diversity_df['timepoint'] / (365/2)
+    sim_diversity_df['year'] = sim_diversity_df['timepoint'] / (365/GEN_TIME_DAYS)
     sim_diversity_df.to_csv(out_dir + 'sim_diversity.csv', index=False)
 
 ###############################################################################
@@ -157,7 +158,10 @@ for curr_par in PAR_LIST:
 
 
     # Now, I need to calculate the average pairwise hamming distance
-    curr_pi = div.calc_ave_pairwise_hamming(seq_arr, seq_info_df)
+    # filter_timepoints always keeps the HXB2 reference row, so drop it
+    # from the dataframe so it isn't included in the pairwise distances
+    curr_pi = div.calc_ave_pairwise_hamming(seq_arr,
+                    seq_info_df[seq_info_df['time_label'] != 'HXB2'])
     in_vivo_diversity_df.append([curr_par, curr_pi])
 
     #Next I want to calculate the site frequency spectrum
@@ -238,7 +242,7 @@ plt.legend(bbox_to_anchor=(1, 1), loc='upper right', ncol = 2, columnspacing = 0
 plt.subplots_adjust(bottom= 0.15, left=0.15, right=0.95)
 plt.xlabel('Allele frequency', labelpad=0.6)
 plt.ylabel('Proportion of segregating sites', labelpad=0.6)
-# plt.title(f'Allele frequency spectrum at generation {SAMPLE_TIME}\n('+ r'$\approx$' + f' {SAMPLE_TIME/(365/2):.1f} years)',
+# plt.title(f'Allele frequency spectrum at generation {SAMPLE_TIME}\n('+ r'$\approx$' + f' {SAMPLE_TIME/(365/GEN_TIME_DAYS):.1f} years)',
 #           pad=4)
 plt.savefig(out_dir + f'site_freq_spectrum_day0.png', dpi=300)
 plt.close()
@@ -252,7 +256,7 @@ in_vivo_mean = in_vivo_diversity_df['avg_hamming_dist'].mean()
 sim_gen_avg = sim_diversity_df.groupby('timepoint')['avg_hamming_dist'].mean().reset_index()
 sim_gen_avg['diff_from_in_vivo'] = np.abs(sim_gen_avg['avg_hamming_dist'] - in_vivo_mean)
 best_gen = sim_gen_avg.loc[sim_gen_avg['diff_from_in_vivo'].idxmin()]
-print(f'Simulation generation with mean diversity closest to in vivo: {best_gen["timepoint"]} ({best_gen["timepoint"]/ (365/2):.2f} years)')
+print(f'Simulation generation with mean diversity closest to in vivo: {best_gen["timepoint"]} ({best_gen["timepoint"]/ (365/GEN_TIME_DAYS):.2f} years)')
 
 
 fig, ax = plt.subplots(1, 2, sharey=True, figsize=(2.5,2))
@@ -286,7 +290,7 @@ sns.stripplot(data=in_vivo_diversity_df, y='avg_hamming_dist', ax=ax[1], hue='pa
 ax[1].set_xlabel('In vivo (trial day 0)', labelpad=0.6)
 ax[1].set_ylabel('Average pairwise hamming distance', labelpad=0.6)
 ax[1].set_title('Caskey et al., 2017', pad=4)
-ax[0].set_xlim(0,3)
+ax[0].set_xlim(0,3.5)
 
 #Turn off the legend
 ax[1].get_legend().remove()

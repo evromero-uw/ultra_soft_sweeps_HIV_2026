@@ -1,7 +1,6 @@
 import sys
 sys.path.append('../../../bin/')
-sys.path.append('../../../bin/wrappers/')
-sys.path.append('../../../data/clyde_westfall_2024_final/3BNC117/')
+sys.path.append('../../../metadata/3BNC117/')
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -32,7 +31,7 @@ sequence_path_1074 = '../../../data/clyde_westfall_2024_final/10-1074/'
 sequence_path_3BNC117 = '../../../data/clyde_westfall_2024_final/3BNC117/'
 ehh_sim_dir = '../../../data/slim_simulations/04-23-2026_sims/'
 ehh_inv_dir_1074 = '../../../results/paper_draft_04-13/02-19-2026_EHH_10-1074/'
-ehh_inv_dir_3BNC117 = '../../../results/02-19-2026_exploratory/02-19-2026_EHH_3BNC117/'
+ehh_inv_dir_3BNC117 = '../../../results/upstream/02-19-2026_EHH_3BNC117/'
 sim_dir_stub = 'origins_{origins}_min_{min_num}_rep_{rep}/origins_{origins}_min_{min_num}_rep_{rep}_ihh_results.csv'
 
 

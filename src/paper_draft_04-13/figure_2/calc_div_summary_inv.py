@@ -1,8 +1,7 @@
 import os
 import sys
 sys.path.append('../../../bin/')
-sys.path.append('../../../bin/wrappers/')
-sys.path.append('../../../data/clyde_westfall_2024_final/10-1074/')
+sys.path.append('../../../metadata/10-1074/')
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -24,7 +23,7 @@ outDir = '../../../results/paper_draft_04-13/figure_2/'
 
 # Here is the path to the data
 inDir_10_1074 = '../../../data/clyde_westfall_2024_final/10-1074/'
-sim_data_dir = '../../../data/slim_simulations/02-20-2026_sims/'
+sim_data_dir = '../../../data/slim_simulations/04-23-2026_sims/'
 sim_dir_stub = sim_data_dir + 'origins_{origins}_min_{min_num}_rep_{rep}/analysis/FilteredGenotypes'
 par_list = ['1HB3', '1HC2', '1HC3', '1HD1', '1HD4K', '1HD5K', '1HD6K', '1HD7K',
              '1HD10K', '1HD11K']
@@ -44,6 +43,9 @@ comp_time_file = '../../../results/paper_draft_04-13/figure_1/closest_post_nadir
 ALLELE_FREQ_THRESH = 0
 # We will use all segregating alleles at each site
 MULTI_SEG = True
+# Columns with a higher proportion of gaps than this are dropped before
+# calculating diversity
+GAP_THRESH = 0.5
 hxb2_res_positions = dataset_metadata.RESISTANCE_POS_NT_HXB2
 
 # Make a dataframe to store the results
@@ -76,8 +78,15 @@ for curr_par in par_list:
         curr_time_df = seq_info_df[seq_info_df['time_label'] == curr_time]
 
 
-        # Now I will calculate the sequence diversity for the current window
-        curr_div = div.calc_ave_pairwise_hamming(seq_arr, curr_time_df)
+        # Drop alignment columns where more than GAP_THRESH of this
+        # timepoint's sequences have a gap (same filter as
+        # supp_figs/sim_matching/process_matching.py)
+        time_arr = seq_arr[curr_time_df['seq_index'].values, :]
+        gap_col_set = du.make_gap_col_set(time_arr, gap_thresh=GAP_THRESH)
+        keep_cols = np.array([i for i in range(seq_length) if i not in gap_col_set])
+
+        # Now I will calculate the sequence diversity for the current timepoint
+        curr_div = div.calc_ave_pairwise_hamming(seq_arr[:, keep_cols], curr_time_df)
         all_pi_df.append([curr_par, curr_time, curr_div, '10-1074'])
 
 

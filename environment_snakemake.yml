@@ -1,0 +1,10 @@
+# Workflow-runner environment (used only to launch the Snakemake pipelines).
+# SLiM 5.x must also be available on PATH for the simulation pipelines.
+name: snakemake
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - snakemake=8.20
+  - snakemake-executor-plugin-cluster-generic

@@ -1,0 +1,83 @@
+import os as _os
+
+# Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of this Snakefile containing bin/
+ROOT = _os.environ.get('HIV_LINKAGE_ROOT')
+if not ROOT:
+    ROOT = workflow.basedir
+    while not _os.path.isdir(_os.path.join(ROOT, 'bin')) and ROOT != _os.path.dirname(ROOT):
+        ROOT = _os.path.dirname(ROOT)
+ROOT = ROOT.rstrip('/') + '/'
+
+import numpy as np
+
+# Depth-matched iHH on simulations: each simulation replicate is downsampled to
+# match each participant's number of sequences at D0 / W4 / W8, then iHH is
+# calculated on the downsampled sample (isolated calc_linkage_ihh step of
+# paper_draft_04-13/04-23-2026_sims). The Pre timepoint (generation 299) has no
+# in vivo counterpart, so it is downsampled to the participant's D0 depth.
+ruleScriptDir = ROOT + 'src/revision_figures_11-05/11-11-2026_sim_ihh_depth_matched/'
+simDir = ROOT + 'data/slim_simulations/11-10-2026_sims_200_seqs/'
+hxb2_file = ROOT + 'data/hxb2_nuc_env.txt'
+depth_file = ROOT + 'results/revision_figures_11-05/11-10-2026_seq_depth/seq_depth_by_participant.csv'
+outDir = ROOT + 'results/revision_figures_11-05/11-11-2026_sim_ihh_depth_matched/'
+
+par_list = ['1HB3', '1HC2', '1HC3', '1HD1', '1HD4K', '1HD5K', '1HD6K', '1HD7K', '1HD9K', '1HD10K', '1HD11K']
+
+N_REPS = int(500)
+SEED = int(config.get('seed', 1))
+rep_list = list(range(N_REPS))
+
+CORE_FREQ_THRESH = 0.05  # matches the value hard-coded in the old ihh_sim.py
+
+num_origins_list = [0, 1, 2, 10, 20, 30, 50, 100]
+min_num_origins_list = [0, 1, 2, 5, 10, 20, 40, 80]
+min_origins_dict = dict(zip(num_origins_list, min_num_origins_list))
+
+wildcard_constraints:
+    num_origins = r'\d+',
+    min_num_origins = r'\d+',
+    rep = r'\d+'
+
+sim_pattern = simDir + 'origins_{num_origins}_min_{min_num_origins}_rep_{rep}/analysis/'
+rep_files = outDir + 'reps/origins_{num_origins}_min_{min_num_origins}_rep_{rep}_par_{participant}_ihh_results.csv'
+merged_files = outDir + 'origins_{num_origins}_ihh_results.csv'
+
+
+def rep_inputs(wildcards):
+    n = int(wildcards.num_origins)
+    return expand(rep_files, num_origins=n, min_num_origins=min_origins_dict[n],
+                  rep=rep_list, participant=par_list)
+
+
+rule all:
+    input:
+        expand(merged_files, num_origins=num_origins_list)
+
+
+rule calculate_ihh_depth_matched:
+    input:
+        genotypes = sim_pattern + 'FilteredGenotypes',
+        loci = sim_pattern + 'FilteredLoci',
+        depth = depth_file
+    params:
+        hxb2_file = hxb2_file,
+        participant = '{participant}',
+        num_origins = '{num_origins}',
+        rep = '{rep}',
+        seed = SEED,
+        core_freq_thresh = CORE_FREQ_THRESH
+    output:
+        rep_files
+    script: ruleScriptDir + 'ihh_sim_depth_matched.py'
+
+
+rule merge_reps:
+    input:
+        rep_inputs
+    output:
+        merged_files
+    localrule: True
+    run:
+        import pandas as pd
+        frames = [pd.read_csv(f) for f in input]
+        pd.concat(frames, ignore_index=True).to_csv(output[0], index=False)

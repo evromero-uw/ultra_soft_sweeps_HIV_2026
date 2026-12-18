@@ -1,0 +1,65 @@
+import os as _os
+
+# Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of this Snakefile containing bin/
+ROOT = _os.environ.get('HIV_LINKAGE_ROOT')
+if not ROOT:
+    ROOT = workflow.basedir
+    while not _os.path.isdir(_os.path.join(ROOT, 'bin')) and ROOT != _os.path.dirname(ROOT):
+        ROOT = _os.path.dirname(ROOT)
+ROOT = ROOT.rstrip('/') + '/'
+
+import numpy as np
+
+#This file will run a snakemake workflow for calculating EHH values for 10-1074 Participants
+ruleScriptDir = ROOT + 'src/revision_figures_11-05/11-07-2026_ehh_null/'
+inDataDir = ROOT + 'data/clyde_westfall_2024_final/10-1074/'
+
+#First we will list the parameters we will use in expand
+par_list = ['1HB3', '1HC2', '1HC3', '1HD1', '1HD4K', '1HD5K', '1HD6K', '1HD7K', '1HD9K', '1HD10K', '1HD11K']
+
+# Random-split null settings (set n_reps in cluster.yaml or with --config)
+N_REPS = int(config.get('n_reps', 10))
+SEED = int(config.get('seed', 1))
+rep_list = list(range(N_REPS))
+
+ehh_dir_pattern = ROOT + 'results/revision_figures_11-05/11-07-2026_ehh_null/'
+
+# One file per (participant, replicate), and one merged file per participant
+rep_files = ehh_dir_pattern + 'reps/{participant}_rep{rep}_ihh_results.csv'
+merged_files = ehh_dir_pattern + '{participant}_ihh_results.csv'
+all_merged = expand(merged_files, participant=par_list)
+
+
+#Now we can define our rules
+rule all:
+    input:
+        all_merged
+
+
+#This rule will calculate iHH for one replicate of one participant
+rule calculate_ihh_rep:
+    input:
+        inDataDir + '{participant}' + '/885_' + '{participant}' + '_NT_filtered.fasta'
+    conda:
+        'biopyth'
+    params:
+        participant = '{participant}',
+        rep = '{rep}',
+        seed = SEED
+    output:
+        rep_files
+
+    script: ruleScriptDir + 'calc_indiv_ehh.py'
+
+
+#This rule merges the replicates for a participant (cheap, runs locally)
+rule merge_reps:
+    input:
+        expand(rep_files, rep=rep_list, allow_missing=True)
+    output:
+        merged_files
+    localrule: True
+    run:
+        import pandas as pd
+        merged = pd.concat([pd.read_csv(f) for f in input], ignore_index=True)
+        merged.to_csv(output[0], index=False)

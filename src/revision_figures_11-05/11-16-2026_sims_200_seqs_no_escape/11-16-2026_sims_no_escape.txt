@@ -1,0 +1,48 @@
+/*Parameters:
+Control condition for 11-10-2026_sims.txt: a constant demography simulation with the
+same burn in, genome, mutation, recombination and sampling scheme, but NO escape (m4)
+mutation is ever introduced. Everything else is identical to the escape simulations.
+ ---------------------------------------------------------------------------------------*/
+
+initialize() {
+	// Define parameters
+	defineConstant("burn_in", 300);
+	defineConstant("sampling_times", c(-1, 0, 3, 11, 22) + burn_in);
+	defineConstant("last_sample", 11 + burn_in);
+	// The selection coefficient of the escape mutation (unused here, kept so m4 is defined identically)
+	defineConstant("escape_s", 3.33);
+	defineConstant("allele_vector", c('A', 'T', 'C'));
+
+	initializeSLiMOptions(nucleotideBased=T); 
+	initializeChromosome(1, 2571, type="H");
+	defineConstant("L", initializeAncestralNucleotides("${hxb2_path}" ));
+
+ 	// mutation types indicating, positive, neutral, and deleterious mutations
+ 	initializeMutationTypeNuc("m1", 0.5, "f", 0.05);
+ 	initializeMutationTypeNuc("m2", 0.5, "f", 0.0);
+ 	initializeMutationTypeNuc("m3", 0.5, "f", -0.1);
+ 	
+ 	// escape mutation type; defined for consistency but never introduced in this condition
+ 	initializeMutationTypeNuc("m4", 0.5, "f", escape_s);
+
+ 	initializeGenomicElementType("g1", c(m1, m2, m3), c(0.001, 0.33, 0.67),  mmJukesCantor(1e-05));
+
+	// uniform chromosome of length 2571 bp with uniform recombination
+	initializeGenomicElement(g1);
+	initializeRecombinationRate(7.6e-6);
+}
+
+// create a population of 1e4 individuals
+1 early() { 
+		sim.addSubpop("p1", 1e4); 
+		}
+
+// no escape mutations are introduced at the end of burn in, so no establishment
+// check or restarts are needed
+
+// burn in, then take samples at the same generations as the escape simulations
+sampling_times late(){
+			sim.outputFixedMutations();
+			p1.outputSample(200, replace=F);
+			print("Generation: " + asString(community.tick) + " Number of distinct mutations: " + asString(size(sim.mutationsOfType(m4))));
+		}

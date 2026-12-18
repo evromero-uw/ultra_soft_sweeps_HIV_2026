@@ -1,8 +1,7 @@
 import os
 import sys
 sys.path.append('../../../bin/')
-sys.path.append('../../../bin/wrappers/')
-sys.path.append('../../../data/clyde_westfall_2024_final/10-1074/')
+sys.path.append('../../../metadata/10-1074/')
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -25,7 +24,7 @@ outDir = '../../../results/paper_draft_04-13/figure_5/'
 # Here is the path to the data
 inDir_10_1074 = '../../../data/clyde_westfall_2024_final/10-1074/'
 inDir_3BNC117 = '../../../data/clyde_westfall_2024_final/3BNC117/'
-sim_data_dir = '../../../data/slim_simulations/02-20-2026_sims/'
+sim_data_dir = '../../../data/slim_simulations/04-23-2026_sims/'
 sim_dir_stub = sim_data_dir + 'origins_{origins}_min_{min_num}_rep_{rep}/analysis/FilteredGenotypes'
 par_list = ['1HB3', '1HC2', '1HC3', '1HD1', '1HD4K', '1HD5K', '1HD6K', '1HD7K',
              '1HD10K', '1HD11K']

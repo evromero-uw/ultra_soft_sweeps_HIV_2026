@@ -1,3 +1,13 @@
+import os as _os
+
+# Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of this Snakefile containing bin/
+ROOT = _os.environ.get('HIV_LINKAGE_ROOT')
+if not ROOT:
+    ROOT = workflow.basedir
+    while not _os.path.isdir(_os.path.join(ROOT, 'bin')) and ROOT != _os.path.dirname(ROOT):
+        ROOT = _os.path.dirname(ROOT)
+ROOT = ROOT.rstrip('/') + '/'
+
 import numpy as np
 import sys
 
@@ -7,9 +17,9 @@ import sys
 shell.prefix("module load SLiM/5.1;")
 
 #Directory where the simulations will take place
-wrap_dir = '/net/feder/vol1/home/evromero/2025_hiv_linkage/data/slim_simulations/'
-hxb2_file = '/net/feder/vol1/home/evromero/2025_hiv_linkage/data/hxb2_nuc_env.txt'
-python_script_dir = '/net/feder/vol1/home/evromero/2025_hiv_linkage/bin/rule_scripts_simulation/'
+wrap_dir = ROOT + 'data/slim_simulations/'
+hxb2_file = ROOT + 'data/hxb2_nuc_env.txt'
+python_script_dir = ROOT + 'bin/rule_scripts_simulation/'
 
 #The constants we will use for each run
 DIR_NAME = '04-23-2026_sims/'

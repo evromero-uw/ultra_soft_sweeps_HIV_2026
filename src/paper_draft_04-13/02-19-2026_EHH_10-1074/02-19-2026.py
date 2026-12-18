@@ -1,11 +1,28 @@
+import os as _os
+
+
+def _find_root():
+    """Repository root: $HIV_LINKAGE_ROOT, else the nearest parent of the cwd containing bin/ and src/."""
+    root = _os.environ.get('HIV_LINKAGE_ROOT')
+    if root:
+        return root.rstrip('/') + '/'
+    curr = _os.path.abspath(_os.getcwd())
+    while curr != _os.path.dirname(curr):
+        if _os.path.isdir(_os.path.join(curr, 'bin')) and _os.path.isdir(_os.path.join(curr, 'src')):
+            return curr + '/'
+        curr = _os.path.dirname(curr)
+    raise RuntimeError('Set HIV_LINKAGE_ROOT to the repository root')
+
+
+ROOT = _find_root()
 import os
 import sys
 import glob
 
 
-all_paths = glob.glob('/net/feder/vol1/home/evromero/2025_hiv_linkage/bin/*')
+all_paths = glob.glob(ROOT + 'bin/*')
 sys.path.extend(all_paths)
-sys.path.append('/net/feder/vol1/home/evromero/2025_hiv_linkage/bin/')
+sys.path.append(ROOT + 'bin/')
 
 import numpy as np
 import pandas as pd
